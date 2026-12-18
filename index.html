@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10141c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BeatLab">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>BeatLab Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#10141c;--panel:#191f2a;--panel2:#222b39;--line:#354154;--txt:#f2f5fa;--muted:#9ba8ba;--lime:#b8f477;--orange:#ffbd69}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+main{max-width:1180px;margin:auto;padding:16px 0 28px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.brand{font-weight:900;letter-spacing:.04em;font-size:23px}.brand span{color:var(--lime)}.sub,.muted{color:var(--muted);font-size:12px}.status{font-size:12px;color:var(--lime)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px;margin:10px 0}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.grow{flex:1;min-width:120px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.btn,select{border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--txt);padding:12px 14px;min-height:46px;font:inherit;font-weight:650}.btn{cursor:pointer;touch-action:manipulation}.btn.primary,.btn.active{background:var(--lime);color:#18210f;border-color:var(--lime)}.btn:active{transform:scale(.985)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+select{width:100%}input[type=range]{width:100%;accent-color:var(--lime);min-height:30px}.value{font-weight:800;font-variant-numeric:tabular-nums}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.head strong{font-size:15px}.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sequencer{overflow-x:auto;padding-bottom:4px}.track{display:grid;grid-template-columns:78px repeat(16,minmax(25px,1fr));gap:4px;align-items:center;margin:6px 0;min-width:560px}.trackname{font-size:10px;font-weight:850;letter-spacing:.03em;color:#dce4ef}.step{height:39px;border-radius:7px;border:1px solid #414d61;background:#303a4b;padding:0;min-width:0}.step.on{background:var(--lime);border-color:var(--lime)}.step.beat{box-shadow:inset 2px 0 #8290a5}.step.playing{outline:2px solid white;outline-offset:1px}.tiny{font-size:10px;padding:4px 6px;min-height:25px;border-radius:6px;margin-top:3px}
+.mix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.channel{background:var(--panel2);border-radius:11px;padding:9px;min-width:0}.channel b{font-size:11px}.channel .muted{font-size:10px}
+input[type=file]{display:none}.foot{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(max-width:620px){body{padding-left:9px;padding-right:9px}.panel{padding:10px}.mix{grid-template-columns:repeat(2,minmax(0,1fr))}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.track{grid-template-columns:66px repeat(16,minmax(23px,1fr));gap:3px;min-width:490px}.step{height:34px}.brand{font-size:20px}}
+@media(display-mode:standalone){main{padding-top:10px}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="brand">BEATLAB <span>STUDIO</span></div><div class="sub">IPAD EDITION · AUTONOME</div></div><div id="saveStatus" class="status">● Prêt</div></header>
+<section class="panel row">
+<button class="btn primary grow" id="play">▶ Lecture</button><button class="btn grow" id="stop">■ Stop</button><button class="btn" id="tap">Tap tempo</button>
+<div class="row"><span class="muted">BPM</span><span class="value" id="bpmVal">120</span></div><div class="grow"><input id="bpm" type="range" min="40" max="240" value="120" aria-label="Tempo"></div>
+</section>
+<section class="grid4">
+<div class="panel"><div class="muted">KIT</div><select id="kit"><option value="electro">Electro</option><option value="techno">Techno</option><option value="hiphop">Hip-hop</option><option value="trap">Trap / 808</option><option value="acoustic">Acoustique</option></select></div>
+<div class="panel"><div class="muted">SWING <b id="swingVal">0%</b></div><input id="swing" type="range" min="0" max="60" value="0"></div>
+<div class="panel"><div class="muted">MASTER <b id="masterVal">80%</b></div><input id="master" type="range" min="0" max="100" value="80"></div>
+<div class="panel"><div class="muted">LONGUEUR</div><select id="length"><option value="16">16 steps</option><option value="32">32 steps</option></select></div>
+</section>
+<section class="panel"><div class="head"><strong>Patterns</strong><span class="muted">4 mémoires</span></div><div class="tabs" id="tabs"><button class="btn active" data-p="0">A</button><button class="btn" data-p="1">B</button><button class="btn" data-p="2">C</button><button class="btn" data-p="3">D</button></div><div class="row" style="margin-top:10px"><button class="btn grow" id="duplicate">⧉ Dupliquer</button><button class="btn grow" id="random">✦ Aléatoire</button><button class="btn grow" id="clear">Effacer</button></div></section>
+<section class="panel"><div class="head"><strong>Séquenceur</strong><span class="muted">Touchez les cases</span></div><div class="sequencer" id="sequencer"></div><div class="muted">M = mute · S = solo · Les cases vertes sont actives</div></section>
+<section class="panel"><div class="head"><strong>Mixeur</strong><span class="muted">Volume par piste</span></div><div class="mix" id="mixer"></div></section>
+<section class="panel"><div class="head"><strong>Mes sessions</strong><span class="muted">Sauvegarde automatique sur cet appareil</span></div><div class="row"><button class="btn grow" id="export">Exporter JSON</button><button class="btn grow" id="import">Importer JSON</button><button class="btn grow" id="reset">Réinitialiser</button><input id="file" type="file" accept=".json,application/json"></div><p class="muted">Conseil : exportez vos morceaux de temps en temps pour en garder une copie dans Fichiers ou iCloud Drive.</p></section>
+<div class="foot">BeatLab Studio · Synthèse audio intégrée · Fonctionne hors connexion après installation</div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), names=['KICK','SNARE','CLAP','CLOSED HH','OPEN HH','TOM','RIM','PERC'];
+const base=[[1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0],[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1],[0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0]];
+const copy=x=>JSON.parse(JSON.stringify(x));
+const fresh=()=>({patterns:Array.from({length:4},()=>base.map(r=>[...r,...r])),vol:[.9,.8,.7,.5,.5,.6,.5,.5],mute:Array(8).fill(false),solo:Array(8).fill(false),bpm:120,swing:0,master:.8,kit:'electro',length:16});
+let s=fresh(),p=0,ctx=null,master=null,playing=false,idx=0,next=0,loop=null,tap=[];
+try{let v=JSON.parse(localStorage.getItem('beatlab-session-v1'));if(v?.patterns?.length===4&&v.patterns.every(x=>x.length===8&&x.every(r=>r.length===32)))s={...fresh(),...v}}catch(e){}
+function save(){try{localStorage.setItem('beatlab-session-v1',JSON.stringify(s));$('saveStatus').textContent='● Sauvegardé'}catch(e){$('saveStatus').textContent='● Export conseillé'}}
+let saveTimer;function changed(){ $('saveStatus').textContent='● Modifié';clearTimeout(saveTimer);saveTimer=setTimeout(save,350)}
+function audio(){if(!ctx){let AC=window.AudioContext||window.webkitAudioContext;if(!AC){alert('Audio non pris en charge par ce navigateur.');return false}ctx=new AC();master=ctx.createGain();master.gain.value=s.master;master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume();return true}
+function hit(r,t,v){let g=ctx.createGain();g.connect(master);g.gain.setValueAtTime(Math.max(.0001,v*s.master),t);let o,n;
+if(r===0){o=ctx.createOscillator();o.type='sine';o.frequency.setValueAtTime(s.kit==='trap'?130:150,t);o.frequency.exponentialRampToValueAtTime(s.kit==='trap'?35:43,t+.16);g.gain.setValueAtTime(v*s.master,t);g.gain.exponentialRampToValueAtTime(.001,t+.42);o.connect(g);o.start(t);o.stop(t+.44);return}
+let dur=r===3?.055:r===4?.24:r===5?.22:.16,len=Math.floor(ctx.sampleRate*dur),b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);n=ctx.createBufferSource();n.buffer=b;let f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=r===5?400:r===6?2200:r>=3?6500:900;n.connect(f);f.connect(g);g.gain.setValueAtTime(v*s.master*(r===2?.65:r>=3?.45:1),t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.start(t)}
+function scheduler(){let beat=60/s.bpm/4,L=+s.length;while(next<ctx.currentTime+.12){let col=idx,delay=col%2?s.swing/100*beat*.48:0;let solo=s.solo.some(Boolean);names.forEach((_,r)=>{if(col<s.patterns[p][r].length&&s.patterns[p][r][col]&&!s.mute[r]&&(!solo||s.solo[r]))hit(r,next+delay,s.vol[r])});setTimeout(()=>{if(playing){document.querySelectorAll('.step.playing').forEach(x=>x.classList.remove('playing'));document.querySelectorAll('.step[data-c="'+col+'"]').forEach(x=>x.classList.add('playing'))}},Math.max(0,(next-ctx.currentTime)*1000));next+=beat;idx=(idx+1)%L}}
+function stop(){playing=false;clearInterval(loop);$('play').textContent='▶ Lecture';$('play').classList.remove('active');document.querySelectorAll('.step.playing').forEach(x=>x.classList.remove('playing'));idx=0}
+function start(){if(playing||!audio())return;playing=true;idx=0;next=ctx.currentTime+.05;$('play').textContent='Ⅱ Pause';$('play').classList.add('active');loop=setInterval(scheduler,25)}
+function renderGrid(){let box=$('sequencer');box.innerHTML='';let L=+s.length;names.forEach((n,r)=>{let row=document.createElement('div');row.className='track';let label=document.createElement('div');label.className='trackname';label.innerHTML=n+'<br><button class="btn tiny" data-m="'+r+'">M</button> <button class="btn tiny" data-s="'+r+'">S</button>';row.append(label);for(let c=0;c<L;c++){let b=document.createElement('button');b.className='step'+(s.patterns[p][r][c]?' on':'')+(c%4===0?' beat':'');b.dataset.r=r;b.dataset.c=c;b.setAttribute('aria-label',n+' step '+(c+1));row.append(b)}box.append(row)});box.querySelectorAll('.step').forEach(b=>b.onclick=()=>{let r=+b.dataset.r,c=+b.dataset.c;s.patterns[p][r][c]^=1;b.classList.toggle('on');changed()});box.querySelectorAll('[data-m]').forEach(b=>{let r=+b.dataset.m;b.classList.toggle('active',s.mute[r]);b.onclick=()=>{s.mute[r]=!s.mute[r];b.classList.toggle('active');changed()}});box.querySelectorAll('[data-s]').forEach(b=>{let r=+b.dataset.s;b.classList.toggle('active',s.solo[r]);b.onclick=()=>{s.solo[r]=!s.solo[r];b.classList.toggle('active');changed()}})}
+function renderMixer(){$('mixer').innerHTML='';names.forEach((n,i)=>{let d=document.createElement('div');d.className='channel';d.innerHTML='<b>'+n+'</b><input type="range" min="0" max="100" value="'+Math.round(s.vol[i]*100)+'" data-v="'+i+'"><div class="muted"><span>Volume</span> <b data-vlabel="'+i+'">'+Math.round(s.vol[i]*100)+'%</b></div>';$('mixer').append(d)});$('mixer').querySelectorAll('[data-v]').forEach(x=>x.oninput=()=>{let i=+x.dataset.v;s.vol[i]=x.value/100;$('mixer').querySelector('[data-vlabel="'+i+'"]').textContent=x.value+'%';changed()})}
+function render(){renderGrid();renderMixer();$('bpm').value=s.bpm;$('bpmVal').textContent=s.bpm;$('swing').value=s.swing;$('swingVal').textContent=s.swing+'%';$('master').value=s.master*100;$('masterVal').textContent=Math.round(s.master*100)+'%';$('kit').value=s.kit;$('length').value=s.length;document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('active',+b.dataset.p===p))}
+$('play').onclick=start;$('stop').onclick=stop;$('bpm').oninput=e=>{s.bpm=+e.target.value;$('bpmVal').textContent=s.bpm;changed()};$('swing').oninput=e=>{s.swing=+e.target.value;$('swingVal').textContent=s.swing+'%';changed()};$('master').oninput=e=>{s.master=e.target.value/100;$('masterVal').textContent=e.target.value+'%';if(master)master.gain.value=s.master;changed()};$('kit').onchange=e=>{s.kit=e.target.value;changed()};$('length').onchange=e=>{s.length=+e.target.value;renderGrid();changed()};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{p=+b.dataset.p;render()});
+$('duplicate').onclick=()=>{let q=(p+1)%4;s.patterns[q]=copy(s.patterns[p]);p=q;render();changed()};
+$('clear').onclick=()=>{s.patterns[p]=Array.from({length:8},()=>Array(32).fill(0));renderGrid();changed()};
+$('random').onclick=()=>{s.patterns[p]=Array.from({length:8},(_,r)=>Array.from({length:32},(_,c)=>Math.random()<(r===0?.34:r===1?.2:r===3?.72:.12)?1:0));renderGrid();changed()};
+$('tap').onclick=()=>{let now=Date.now();tap.push(now);tap=tap.filter(t=>now-t<3000).slice(-5);if(tap.length>1){let a=tap.slice(1).map((t,i)=>t-tap[i]);s.bpm=Math.max(40,Math.min(240,Math.round(60000/(a.reduce((x,y)=>x+y,0)/a.length))));$('bpm').value=s.bpm;$('bpmVal').textContent=s.bpm;changed()}};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='beatlab-session.json';a.click();URL.revokeObjectURL(u)};
+$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x.patterns||x.patterns.length!==4||!x.patterns.every(z=>z.length===8&&z.every(r=>r.length===32)))throw 0;s={...fresh(),...x};p=0;render();changed()}catch(err){alert('Fichier BeatLab invalide.')}e.target.value=''};
+$('reset').onclick=()=>{if(confirm('Réinitialiser la session ?')){stop();s=fresh();p=0;render();changed()}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop()});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();save();
+})();
+</script></body></html>
